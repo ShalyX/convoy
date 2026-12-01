@@ -759,6 +759,22 @@ button {
   .wrap {
     padding: 0 14px;
   }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .metric {
+    padding: 10px 12px;
+  }
+  .metric .value {
+    font-size: 18px;
+  }
+  .metric .value small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
   .board tbody td {
     padding: 9px 4px;
   }

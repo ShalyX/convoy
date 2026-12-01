@@ -21,6 +21,30 @@ export function hasWallet(): boolean {
   return getProvider() !== null;
 }
 
+/**
+ * Phones have no injected provider unless the page is opened inside a wallet's
+ * own browser. Detecting that lets the buy panel offer a way in instead of a
+ * dead "No wallet detected" button.
+ */
+export function isMobileDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+/** Deep links that re-open this exact page inside a mobile wallet's browser. */
+export function walletDeepLinks(): { name: string; url: string }[] {
+  if (typeof window === "undefined") return [];
+  const { host, pathname, search, href } = window.location;
+  const bare = `${host}${pathname}${search}`;
+  return [
+    { name: "MetaMask", url: `https://metamask.app.link/dapp/${bare}` },
+    {
+      name: "Coinbase Wallet",
+      url: `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(href)}`,
+    },
+  ];
+}
+
 export async function connectWallet(): Promise<`0x${string}`> {
   const provider = getProvider();
   if (!provider) {

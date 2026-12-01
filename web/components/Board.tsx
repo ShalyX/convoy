@@ -9,6 +9,8 @@ import {
   connectWallet,
   friendlyError,
   hasWallet,
+  isMobileDevice,
+  walletDeepLinks,
   walletFor,
 } from "@/lib/wallet";
 
@@ -61,6 +63,8 @@ export default function Board({ stocks }: { stocks: BoardStock[] }) {
   const [tx, setTx] = useState<string | null>(null);
   const [walletReady, setWalletReady] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [onMobile, setOnMobile] = useState(false);
+  const [deepLinks, setDeepLinks] = useState<{ name: string; url: string }[]>([]);
 
   const ranked = [...stocks].sort(
     (a, b) =>
@@ -78,6 +82,8 @@ export default function Board({ stocks }: { stocks: BoardStock[] }) {
   useEffect(() => {
     setWalletReady(hasWallet());
     setAck(localStorage.getItem("convoy:eligibility") === "ack");
+    setOnMobile(isMobileDevice());
+    setDeepLinks(walletDeepLinks());
     // A click that lands before React hydrates is dropped silently. Keeping the
     // buttons disabled until mount means the first click always counts.
     setMounted(true);
@@ -229,6 +235,8 @@ export default function Board({ stocks }: { stocks: BoardStock[] }) {
               }}
               address={address}
               walletReady={walletReady}
+              onMobile={onMobile}
+              deepLinks={deepLinks}
               phase={phase}
               status={status}
               tx={tx}
@@ -255,6 +263,8 @@ type RowProps = {
   setAck: (v: boolean) => void;
   address: `0x${string}` | null;
   walletReady: boolean;
+  onMobile: boolean;
+  deepLinks: { name: string; url: string }[];
   phase: Phase;
   status: string;
   tx: string | null;
@@ -276,6 +286,8 @@ function RowGroup(props: RowProps) {
     setAck,
     address,
     walletReady,
+    onMobile,
+    deepLinks,
     phase,
     status,
     tx,
@@ -402,6 +414,7 @@ function RowGroup(props: RowProps) {
               </label>
 
               <div className="action-row">
+                {onMobile && !walletReady ? null : (
                 <button
                   type="button"
                   className="primary"
@@ -418,6 +431,7 @@ function RowGroup(props: RowProps) {
                           ? `Buy $${amount} of ${s.symbol}`
                           : `Connect & buy $${amount}`}
                 </button>
+                )}
 
                 {status ? (
                   <span
@@ -439,18 +453,51 @@ function RowGroup(props: RowProps) {
               </div>
 
               {!walletReady ? (
-                <p className="hint" style={{ marginTop: 10 }}>
-                  A browser wallet on Base is required.{" "}
-                  <a
-                    href="https://rabby.io"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ textDecoration: "underline" }}
-                  >
-                    Rabby
-                  </a>{" "}
-                  or MetaMask both work.
-                </p>
+                <div style={{ marginTop: 10 }}>
+                  {onMobile ? (
+                    <>
+                      <p className="hint" style={{ marginBottom: 8 }}>
+                        This page has no wallet attached. On a phone, open it
+                        inside your wallet&rsquo;s own browser:
+                      </p>
+                      <div className="amount-row" style={{ marginBottom: 0 }}>
+                        {deepLinks.map((l) => (
+                          <a
+                            key={l.name}
+                            className="ghost"
+                            href={l.url}
+                            style={{
+                              textDecoration: "none",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flex: "1 1 100%",
+                            }}
+                          >
+                            Open in {l.name}
+                          </a>
+                        ))}
+                      </div>
+                      <p className="hint" style={{ marginTop: 8 }}>
+                        Either one reopens this same page with the wallet
+                        connected. Your USDC stays in your wallet until the swap.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="hint">
+                      A browser wallet on Base is required.{" "}
+                      <a
+                        href="https://rabby.io"
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ textDecoration: "underline" }}
+                      >
+                        Rabby
+                      </a>{" "}
+                      or MetaMask both work.
+                    </p>
+                  )}
+                </div>
               ) : null}
             </div>
           </td>
@@ -459,6 +506,7 @@ function RowGroup(props: RowProps) {
     </>
   );
 }
+
 
 
 

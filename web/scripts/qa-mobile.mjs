@@ -1,0 +1,17 @@
+import { chromium, devices } from "playwright";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const ctx = await b.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 120000 });
+await p.waitForSelector(".board");
+await p.waitForTimeout(1500);
+await p.screenshot({ path: ".shots/prod/mobile-top.png" });
+await p.locator('.buy-btn[data-symbol="NVDAc"]').click();
+await p.locator(".buy-panel").waitFor();
+const panel = p.locator(".buy-panel");
+await panel.scrollIntoViewIfNeeded();
+await p.waitForTimeout(600);
+await p.screenshot({ path: ".shots/prod/mobile-panel.png" });
+const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+console.log("overflow", overflow);
+await b.close();

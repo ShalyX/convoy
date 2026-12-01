@@ -1,0 +1,15 @@
+import { chromium, devices } from "playwright";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const ctx = await b.newContext({ ...devices["iPhone 13"], deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto("https://convoy-amber.vercel.app", { waitUntil: "domcontentloaded", timeout: 120000 });
+await p.waitForSelector(".board");
+await p.waitForTimeout(2000);
+await p.locator('.buy-btn[data-symbol="NVDAc"]').click();
+await p.locator(".buy-panel").waitFor();
+await p.waitForTimeout(600);
+const links = await p.locator(".buy-panel a.ghost").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+const hasPrimary = await p.locator(".buy-panel .primary").count();
+console.log(JSON.stringify({ links, hasPrimary }, null, 2));
+await p.screenshot({ path: ".shots/prod/mobile-live.png" });
+await b.close();
