@@ -1,0 +1,38 @@
+# Hackathon Operator private working records - never publish
+.hackathon/
+/AGENTS.md
+/HACKATHON.md
+/COMPETITION_INTELLIGENCE.md
+/COMPETITION_CONTRACT.md
+/WINNING_PROFILE.md
+/SCORECARD.md
+/PROJECT.md
+/HYGIENE.md
+/PRODUCT.md
+/BRAND.md
+/DESIGN.md
+/LANDING_PAGE.md
+/DEMO.md
+/DEMO_STORYBOARD.md
+/DEMO_PRODUCTION_CHECKLIST.md
+/EVIDENCE.md
+/JUDGE_WALKTHROUGH.md
+
+# Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Build output and local state
+node_modules/
+.next/
+.data/
+dev.log
+web/.shots/
+@/SUBMISSION.md
+@/BUILD_IN_PUBLIC.md
+/convoy-demo.mp4
+/SUBMISSION.md
+/BUILD_IN_PUBLIC.md
+/convoy-demo.mp4

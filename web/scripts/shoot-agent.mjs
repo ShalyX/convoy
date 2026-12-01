@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const p = await b.newPage({ viewport: { width: 1200, height: 1400 }, deviceScaleFactor: 2 });
+await p.goto("https://convoy-amber.vercel.app/agent", { waitUntil: "domcontentloaded", timeout: 120000 });
+await p.waitForSelector("table.board");
+await p.waitForTimeout(2500);
+await p.screenshot({ path: ".shots/prod/agent.png", fullPage: true });
+const row = await p.locator("table.board tbody tr").first().innerText();
+console.log(row.replace(/\n/g, " | "));
+await b.close();
