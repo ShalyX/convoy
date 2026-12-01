@@ -45,7 +45,11 @@ type Candidate = {
 
 export async function runAgent(trigger: "cron" | "manual"): Promise<Decision> {
   const state = await readState();
-  const day = utcDay();
+  // The scheduled run fires at 00:00 UTC, the exact moment a new day starts, so it
+  // must judge the day that just closed. A manual run judges the current day, so a
+  // demo does not have to wait for midnight.
+  const day =
+    trigger === "cron" ? utcDay(Date.now() - 86_400_000) : utcDay();
   const me = agentAddress();
   // The agent's own wallet is never part of the crowd it follows.
   const crowd = crowdForDay(state, day, me ? [me] : []);
@@ -123,8 +127,7 @@ export async function runAgent(trigger: "cron" | "manual"): Promise<Decision> {
       tokensBought: 0,
       txHash: null,
       confidence: 0,
-      reasoning:
-        "No verified crowd buys yet today. The agent does not move without a signal.",
+      reasoning: `No verified crowd buys on ${day}, the day this decision covers. The agent does not move without a signal.`,
     };
     await persist(state, decision);
     return decision;

@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const p = await b.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 2 });
+await p.goto("https://convoy-amber.vercel.app", { waitUntil: "domcontentloaded", timeout: 120000 });
+await p.waitForSelector(".board");
+await p.waitForTimeout(2000);
+await p.screenshot({ path: ".shots/prod/home-final.png", fullPage: true });
+const rows = await p.locator(".record tbody tr").allInnerTexts();
+console.log(rows.map((r) => r.replace(/\s+/g, " ")).join("\n"));
+await b.close();

@@ -188,10 +188,10 @@ export default async function AgentLog() {
         </div>
 
         <p style={{ fontSize: 13, color: "var(--ink-soft)", maxWidth: "68ch" }}>
-          The agent runs once a day at 00:00 UTC. It reads the verified crowd
-          signal — distinct wallets per stock — picks one, and spends its own
-          USDC. Failed and skipped runs are shown as they happened: nothing is
-          hidden or retried into a cleaner story.
+          The agent runs once a day at 00:00 UTC and judges the UTC day that just
+          closed. It reads the verified crowd signal — distinct wallets per stock —
+          picks one, and spends its own USDC. Failed and skipped runs are shown as
+          they happened: nothing is hidden or retried into a cleaner story.
         </p>
 
         {decisions.length === 0 ? (
@@ -264,7 +264,7 @@ export default async function AgentLog() {
                     className="mono"
                     style={{ fontSize: 11.5, color: "var(--ink-soft)" }}
                   >
-                    Signal:{" "}
+                    Signal day {d.day} ·{" "}
                     {d.crowd.length > 0
                       ? d.crowd
                           .map(

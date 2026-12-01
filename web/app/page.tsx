@@ -93,8 +93,10 @@ export default async function Home() {
   const volume = todayBuys.reduce((sum, b) => sum + b.usdc, 0);
   const walletsAll = new Set(allBuys.map((b) => b.user.toLowerCase())).size;
   const volumeAll = allBuys.reduce((sum, b) => sum + b.usdc, 0);
+  // "Today" here means the agent acted today (by timestamp), even when the signal
+  // it acted on was the day that just closed.
   const agentBuysToday = state.decisions.filter(
-    (d) => d.status === "executed" && d.day === day,
+    (d) => d.status === "executed" && utcDay(d.ts) === day,
   );
   const agentBuysAll = state.decisions.filter(
     (d) => d.status === "executed" && d.txHash,
