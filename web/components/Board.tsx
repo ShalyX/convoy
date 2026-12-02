@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { ERC20_ABI, SWAPPER_ABI, publicClient } from "@/lib/chain";
 import { SWAPPER, USDC_ADDRESS, USDC_DECIMALS } from "@/lib/tokens";
 import {
-  connectWallet,
+  connectAny,
   friendlyError,
   hasWallet,
   isMobileDevice,
+  walletConnectConfigured,
   walletDeepLinks,
   walletFor,
 } from "@/lib/wallet";
@@ -112,7 +113,7 @@ export default function Board({ stocks }: { stocks: BoardStock[] }) {
     try {
       setPhase("connecting");
       setStatus("Connecting wallet…");
-      const account = address ?? (await connectWallet());
+      const account = address ?? (await connectAny());
       setAddress(account);
       localStorage.setItem("convoy:eligibility", "ack");
 
@@ -506,6 +507,7 @@ function RowGroup(props: RowProps) {
     </>
   );
 }
+
 
 
 
